@@ -1,0 +1,432 @@
+---
+name: lean-orchestrator
+description: Coordinate a large multi-agent Lean 4 formalization around exact author-approved declarations, source-level dependency graphs, independent statement audits, bounded proof tasks, and safe landings. Use when planning or running parallel Lean work, reviewing proof status, landing integrated results, keeping concurrent builds from overloading the machine, or repairing a campaign affected by statement drift or hypothesis smuggling.
+---
+
+# Lean formalization orchestrator
+
+Read the repository's agent instructions, orchestration rules, plan, and active
+ledgers before acting. Keep the process small enough that the author can inspect
+and operate it. If an author has selected the frozen-anchor workflow below but a
+repository policy still imposes a blanket zero-`sorry` development rule, treat
+that as a policy mismatch to amend before graph extraction; do not silently
+abandon statement freezing.
+
+## Freeze keystone statements; only proofs may be provisional
+
+The mathematical interface is the actual Lean declaration. A Markdown note,
+“contract,” candidate declaration, tracked scratch probe, intended API,
+placeholder type/body, convenience specialization, or promise of later
+characterization is not formalization. It may not be approved, manifested,
+frozen, used as a graph anchor, consumed by a proof, or counted as progress.
+
+Before author approval, every theorem type and every definition type and body
+must be the exact intended final declaration, with its real source carriers,
+binders, quantifier order, and imports. A transient untracked file may check
+that this exact command elaborates; delete it after use. Do not commit a
+candidate or probe.
+
+Once the author approves an exact keystone proposition or theorem, freeze it
+immediately with the manifest-bound body `by sorry` and state `DRAFT_SORRY`.
+Do not postpone the freeze until its proof is known: that recreates the
+statement-drift failure this workflow is designed to prevent. The statement is
+already final. It is `FROZEN_UNPROVED`, cannot satisfy a proved dependency, and
+cannot be imported by production/provider code. Definitions neither contain
+nor depend on this exception.
+
+Every draft exception must be the sole public declaration in its frozen file
+and have a unique manifest entry recording its source/version, exact export,
+declaration/ABI hash, provider, exact allowed body, quarantine, and
+`DRAFT_SORRY` state. All unmanifested `sorry`, `admit`, custom axioms,
+placeholder definitions, and conclusion-shaped hypotheses remain forbidden.
+
+A genuine predicate defined by the source, such as an induction state, may be a
+literal `def : Prop`. A theorem-shaped predicate, standing-assumption package,
+result bundle, or generic “input/bridge/consequence” interface may not replace a
+source theorem.
+
+## Admit definitions by their mathematics
+
+A definition must already mean the source object on its whole public carrier.
+Reject fallback zero/default branches, valid-locus-only semantics, arbitrary
+witness choices, over-broad carriers with invented off-source behavior, and
+reconstruction formulas whose equivalence to the source is promised for later.
+
+When the source defines an object as the unique object satisfying a property:
+
+1. write the exact well-definedness theorem (`exists`/`existsUnique`) using the
+   real source carriers;
+2. obtain independent source/binder/semantics review and author approval of its
+   exact Lean type;
+3. freeze it as a theorem goal, then prove, seal, and audit it;
+4. only after that proof is available, write the final definition from it; and
+5. land the definition with a separately named, sorry-free theorem asserting
+   the complete source characterization and uniqueness.
+
+The well-definedness theorem may contain only source premises, standing
+assumptions, typing data, and explicit author rulings. Response existence,
+integrability, linearity, quadraticity, symmetry, representability, and other
+steps needed to prove it are graph dependencies, never binders. Once uniqueness
+is proved, Classical.choose from that ∃! is legitimate; choosing from mere
+existence or a non-unique family is forbidden.
+
+The definition and characterization are one semantic unit, even when the
+one-declaration-per-file rule puts them in separate files. Review and version
+them together, give each a manifest entry, and land them in the same commit.
+Every downstream graph node and proof depends on the
+characterization theorem, not merely on the definition's codomain. If the
+source instead gives a literal formula or predicate, audit and freeze that
+literal body; do not invent an existence theorem merely for ceremony.
+
+## Freeze the source-facing declarations
+
+Do this before extracting their proof graph or assigning downstream proof work.
+Pin the Lean toolchain and Mathlib commit first: anchors are elaborated against
+that pin, and a later pin change means re-elaborating and re-checking them.
+
+1. Select a small constitutional surface: main roots, subsection/induction
+   gates, and definitions whose meaning changes them. Do not freeze every
+   helper lemma.
+2. Transcribe each target from a pinned source and approved errata. Record
+   source ranges, premises, conclusion, quantifier order, constant/witness
+   scope, split decisions, and unresolved questions. These notes are evidence,
+   not a substitute declaration. Old Lean and old graphs are mining evidence
+   only after this source pass.
+3. Resolve every meaning-carrying Lean definition and carrier. Expand bundled
+   assumptions and typeclass inputs far enough to expose their logical content.
+4. Elaborate the exact final command transiently, then have a reviewer who did
+   not write it compare that command directly with the source using
+   `lean-statement-audit` in pre-approval mode. That mode does not require an
+   approved manifest and grants no frozen or proof status. Reject the first
+   premise, field, fallback, or semantic choice not justified by source data,
+   standing assumptions, typing, or an explicit author ruling.
+5. Show the author the complete exact declaration: imports, explicit/implicit/
+   instance binders, result, and a definition's whole body. Approval of a topic
+   or prose summary is not approval of unseen Lean code.
+6. After approval, place one public declaration in one frozen Lean file and add
+   exactly one project-owned manifest entry binding its source, path, fully
+   qualified export, provider identity when applicable, frozen bytes, and
+   state. Every frozen Lean file must have exactly one manifest owner.
+
+A source theorem may be split only when the author approves the split. Preserve
+a shared constant or witness in one joint declaration unless the author
+explicitly permits independent choices.
+
+Use the [anchor-review artifact](../lean-project-architecture/references/anchor-review-artifact.md)
+to present definitions and main statements together before freezing. Keep the
+Lean source, review-input fingerprint, audit reports and explicit author
+decisions bound to the same version. Regenerate and reopen affected decisions
+when inputs change. Only accepted actual declarations enter the frozen manifest;
+never treat the review viewer alone, or an agent-generated or unsubmitted
+decision record, as proof or verified author approval.
+
+## Build the source dependency graph
+
+Build the graph only after its root declarations are actual approved anchors,
+with the `build-proof-dependency-graph` skill.
+
+- Give each source theorem, substantive proof step, and external input a stable
+  node ID and line-addressable source range.
+- Point roots at exact manifest entries and frozen exports.
+- Treat every edge as an obligation to prove and consume a result. It is never
+  permission to copy a predecessor's conclusion into a hypothesis.
+- Route uses of a source-characterized definition through its proved
+  characterization theorem.
+- Review topology independently for omissions, circles, wrong edge direction,
+  hidden external inputs, undischarged conditional premises, and false
+  parallelism.
+- Keep proof status separate from topology; never infer proof from a file's
+  existence or compilation alone.
+
+Once the graph is reviewed, survey existing code for its nodes and external
+inputs, following
+[the reuse survey](../lean-project-architecture/references/reuse-survey.md),
+and bring import and route decisions to the author.
+
+Then, if the graph's nodes carry only source statements, write and review an
+exact Lean target for every node before proving: foundations first, then one
+planner per area, each row reviewed against its source and consumers. Follow
+[references/lean-targets.md](references/lean-targets.md). The frontier lists
+only nodes whose target has landed, and a prover never edits its target.
+
+Assign work from the dependency-ready frontier. Off-frontier work needs a
+recorded reason, such as source-faithful infrastructure needed by several
+nodes.
+
+## Set up the proof campaign
+
+Before the first dispatch, settle the campaign's settings with the author.
+When the request leaves any of them open, ask once, with a proposal for each:
+
+- **landing:** how accepted work reaches the main line; propose a campaign
+  branch that the orchestrator lands on one reviewed task at a time, through
+  the landing guards;
+- **workers:** tmux session names and the number of concurrent workers;
+  propose names such as `worker00`, `worker01`, …, check that no existing
+  session uses them, and size the number to the machine's load (see
+  [machine resources](references/machine-resources.md));
+- **models:** check which command-line clients are installed, then propose
+  models and efforts for proving, reviewing and the seal audits (preferably
+  two), with reviewers and the second seal audit from a different model
+  family where possible (see [worker providers](references/worker-providers.md));
+- **status page:** whether to keep one with `campaign-status-page`, and how
+  often to refresh it.
+
+Record the answers in the campaign's handoff and start after the author
+confirms or changes the proposal.
+
+## Develop, review, and integrate
+
+Keep ordinary proof iteration separate from certification. Read
+[references/proof-iteration.md](references/proof-iteration.md) when organizing
+worker validation, review packets, or integration. It covers scratch ownership,
+checks of real consumers, reusable validation evidence, bounded work in
+progress, and the scheduling of proof rounds (holds, route hints, time
+limits, decomposition and assembly). Routine tactic failures do not require
+a new certification packet unless the repository explicitly requires one;
+accepted results still need both audit seals.
+
+## Monitor running workers
+
+Watch workers while they run, not only when they exit. Act on each exit, with
+exactly one dispatcher, and run a check-in every 20–30 minutes: running
+workers against their budget, edits outside owned files, new landings against
+their targets, a sample of passed reviews against the proofs, and machine and
+usage limits. Follow
+[references/monitoring.md](references/monitoring.md). An unattended loop is a
+fallback for when the orchestrator is away, not a replacement.
+
+## Assign modules and reusable interfaces
+
+Before dispatching work that shares mathematical infrastructure, use
+[the reusable-module guidance](../lean-project-architecture/references/reusable-modules.md)
+to identify canonical homes, required exports, import dependencies and owners
+in the existing plan. General helpers belong below the paper-specific
+assembly; a graph node need not own a separate implementation file. Give
+shared files one owner and release consumers only when their inputs are
+accepted under the campaign's dependency policy.
+
+Include the destination module and expected public API in proof briefs.
+Reviewers check for duplicate helpers, unnecessary paper-specific parameters,
+imports from higher layers, and whether a real consumer can use the focused
+module. Resolve shared-interface changes through the owner; never let several
+workers independently grow competing APIs. Preserve frozen declarations and
+their quarantine throughout refactoring.
+
+Keep widely imported foundations stable during worker iteration. Route new
+work into suitable focused modules, and coordinate shared public-interface
+changes as a batch. Use private proof-only imports where the approved API
+allows. Record the expected affected consumers in the existing handoff;
+rebuild those consumers at integration rather than launching a full rebuild
+after every scratch edit. Required guards and audits still apply even when
+Lake reuses downstream modules.
+
+For a staged refactor, follow the
+[refactoring graph procedure](../lean-project-architecture/references/refactoring-graph.md).
+Assign change nodes and deferred validation nodes with explicit build targets.
+During iteration compile the ready node and its prerequisites, leaving planned
+downstream edits for their own nodes. Record pending unchanged-consumer checks,
+respect prerequisite-admission policy, and invalidate descendants when inputs
+change. Complete the required affected closure and landing checks before
+accepting the batch; node-local success is not whole-refactor acceptance.
+
+## Prove below the anchors
+
+Providers are ordinary Lean modules below frozen declarations in the import
+DAG. They prove the exact target from graph predecessors and approved external
+inputs; they never import a draft target. While an anchor remains DRAFT_SORRY, its
+registered provider module/export is also quarantined from every module except
+the provider itself and that frozen anchor. Otherwise production could bypass
+the frozen audit by importing the implementation theorem directly.
+
+For each worker:
+
+- give one bounded target, exact source/anchor identity, owned files, allowed
+  dependencies, validation command, stop condition, and handoff format;
+- repeat repository hard rules verbatim when required;
+- forbid edits to frozen declarations and extra source-facing premises;
+- require the worker to stop if the exact API is insufficient; and
+- allow conditional internal helpers only under distinct names, never as a
+  source theorem or a closed graph node.
+
+When the environment supports delegation and the user or repository authorizes
+it, use capable reviewers or subagents for independent, non-overlapping work.
+Choose model capacity and reasoning effort to match the mathematical and audit
+risk. Keep source interpretation, shared APIs, and decisions affecting several
+packets with the orchestrator. Review every diff and run the relevant checks;
+do not infer success from a worker's prose report.
+
+## Seal and audit
+
+Seal a theorem by changing only its registered proof body to a short exact
+assembly such as:
+
+```lean
+by exact Project.Provider.result
+```
+
+Then run the project checker, compile the frozen export, inspect its axioms,
+and obtain an independent audit. Mark it `PROVED` only when all pass.
+
+Sealing changes a frozen file, so it needs the author's explicit approval of
+that edit, not only of the statement. The independent audit above means at
+least one seal audit; prefer two, from different model families. Each checks
+that the diff touches only the proof body, that the provider's elaborated
+type is exactly the anchor's, that the provider's transitive imports
+exclude the anchor, the axiom closure, and the manifest state and hashes. After the last seal, run a
+final statement, axiom and source audit in a fresh clone with an empty
+project build directory, and re-examine guards that only covered draft
+anchors ([landing guards](references/landing-guards.md), section 7).
+
+The audit must verify:
+
+- the frozen export and bytes match the author-approved code;
+- source ranges and every binder/quantifier match the source and rulings;
+- every meaning-carrying definition, carrier, normalization, and source watch
+  item is faithful;
+- no hard proof step is an explicit, implicit, instance, or bundled hypothesis;
+- the provider actually consumes the intended predecessors;
+- every conditional premise is discharged at each application; and
+- project-owned declarations contain no unauthorized `sorryAx` or custom axiom,
+  and the kernel accepts every project constant on replay (an axiom report
+  alone is not a kernel check).
+
+Compilation is not a fidelity verdict. One extra premise fails as decisively as
+sixty-five. A producer for that premise does not repair the frozen statement;
+the producer belongs inside its proof.
+
+If an approved declaration is wrong, stop. Obtain an author ruling, create a
+versioned successor, re-anchor the graph, and invalidate dependent proof/audit
+status. Never repair a frozen declaration in place for proof convenience.
+
+## Lean module system (when supported or required)
+
+When the pinned toolchain and repository policy use Lean modules, every regular
+`.lean` file in the campaign should be a module. A module cannot import a
+non-module file, so confirm the whole dependency path before freezing bytes.
+Registry intake rules apply only when that registry is a project target.
+
+- **At planning.** For a modular project, confirm that the toolchain, Mathlib,
+  and every project-owned dependency are modular. A non-modular dependency
+  requires an explicit project decision: port it first, bottom-up. Never work
+  around it.
+- **Frozen files.** Anchors and definitions are written as modules before
+  approval, so frozen bytes never need a header move later. The `module` line,
+  the imports, `public section` and the namespace lines belong to the frozen
+  prefix. Frozen and source-facing definitions are `@[expose]`. The bundled
+  `check_frozen_anchors.py` requires every frozen file to be a module (a
+  project that has not adopted modules uses `--allow-non-module`; this does
+  not waive a repository or registry module requirement). It rejects a frozen declaration or sealed export
+  that the module does not export (outside `public section` and not
+  `public`), and resolves `_root_.X` to `X`.
+- **Worker briefs.** Repeat the repository's module rule when it applies.
+- **Landing checks.** In a project adopting this profile, reject any tracked
+  `.lean` file other than `lakefile.lean` whose first non-comment token is not
+  `module`, and any
+  `.lean` file over the configured limit: run
+  `../lean-project-architecture/scripts/check_lean_modules.py`. Port the
+  project's own checkers to the module system as well
+  (`../lean-project-architecture/references/module-system.md`,
+  "Checker scripts").
+- **Legacy repositories.** Port a non-modular repository as its own
+  campaign: mechanical pass, rebuild and repair, fresh-checkout rebuild,
+  axiom and Comparator reruns, and recorded semantics-neutral hash moves for
+  frozen files.
+
+The file shape, exposure rules, porting procedure, and conditional registry
+limits are in
+`../lean-project-architecture/references/module-system.md`.
+
+## Evidence, reporting, and landings
+
+Treat `PROVED` as a two-key result: a prover supplies concrete evidence and a
+fresh auditor tries to refute it. Report exact declarations, checks and output,
+axioms, unresolved questions, draft count/paths, graph changes, and any relative
+or excused-input status. Never collapse conditional and unconditional results
+into one progress number.
+
+Every campaign status report must include these explicit fields:
+
+```text
+DRAFT_ANCHORS: <count and paths>
+UNREGISTERED_SORRIES: <count and paths>
+DRAFT_IMPORT_VIOLATIONS: <count and paths>
+SEALED_THIS_TURN: <count and exports>
+```
+
+Follow repository build and shared-checkout rules exactly. Never add custom
+axioms or unregistered placeholders. Heartbeat and file-size limits follow the
+repository's policy; raising a limit does not demonstrate a performance fix.
+Run required cache and upstream-integrity checks before Lean/Lake. Never wait,
+stop, or refuse work merely because another Lean/Lake process is running;
+process presence is not evidence of an upstream write. Preserve other sessions'
+files and index entries; stage explicit paths, inspect the entire staged diff,
+and use the repository's safe landing procedure.
+
+Harden the landing guards against bypass. They need: a kernel replay; a
+forbidden-construct lint that matches anywhere in masked code; library
+isolation by allow-list over the transitive import closure; Comparator
+Challenge placeholders resolved from `comparator.json`; and a mutation suite
+that an independent auditor extends. Follow
+[`references/landing-guards.md`](references/landing-guards.md).
+
+## Clean up after proving
+
+When the targets are proved, clean up with `lean-cleanup` before kernel
+replays, comparators, the final audit or a release export, so that this
+evidence is gathered once, on the final proofs.
+
+## Machine resources
+
+Lake has no job limit, so per-agent build caps do not bound the total: a
+few concurrent `lake build`s oversubscribe CPU and memory. Limit compiles
+machine-wide with the bundled
+[`assets/lean-compile-gate.sh`](assets/lean-compile-gate.sh), reserving one
+slot for main-branch checks. Give worktrees copy-on-write builds on a snapshot
+of main, and refresh the snapshot after every merge. Merge ready branches
+often. Each worker runs one targeted, niced build at a time. Measure before
+acting, and make killed checks visible. Refuse dispatch when disk or memory
+is low, and reap language servers that exited workers leave behind. Follow
+[`references/machine-resources.md`](references/machine-resources.md).
+
+## Worker providers
+
+When workers come from several model providers, give them identical tools,
+choose providers by measured rate-limit usage, keep each node's prover
+sticky, and keep headroom on the account the orchestrator itself uses. Follow
+[`references/worker-providers.md`](references/worker-providers.md).
+
+## Errata and deviations record
+
+Open a findings ledger when the sources are pinned, and record each candidate
+source error with its pinned location, quoted text, evidence, and status. Keep
+the Lean theorems that refute a printed claim or prove its correction as
+release evidence. Before release, write `docs/ERRATA-AND-DEVIATIONS.md` and a
+README section from the ledger. Have each erratum checked against the pinned
+PDF by its writer and then by an independent refute-first verifier. Repairs of
+the project's own statements are not errata. Follow
+[`references/errata-and-deviations.md`](references/errata-and-deviations.md).
+
+## Worker brief
+
+```text
+Goal: <one bounded result>
+Ownership: <files/ledger region; no other edits>
+Frozen target: <ID, path, fully qualified export, pinned source/rulings>
+Lean target: <node ID and its reviewed target row; do not edit it>
+Module/API: <canonical home, required exports, shared-file owner, real consumer>
+Allowed inputs: <proved graph predecessors and approved external inputs>
+Frozen files: read only; stop if the declaration appears wrong
+Checks: <targeted compile, exact application, axioms, lint/ledger>
+Stop condition: <precise obstruction or budget>
+Hard rules: <repository-mandated text verbatim>; when the repository uses Lean
+  modules, require a `module` header, `public import` for the interface, and
+  `@[expose]` where bodies must unfold; one targeted `nice -n 5 lake build
+  <Module>` at a time; a compile-gate wait is expected, not a hang
+Handoff: files; approach; exact checks/results; axioms; uncertainty; ledger update
+```
+
+For an audit brief, require a refute-first posture, no source edits, direct
+source comparison, full binder and semantic-definition classification,
+exact-export compilation, and explicit statement/hypothesis/consumption/axiom
+verdicts.

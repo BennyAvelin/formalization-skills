@@ -1,0 +1,49 @@
+{
+  "title": "Review the anchors",
+  "context": "An invented example: two definitions and two main statements. Read the complete Lean code, follow the definitions and record what should change before freezing.",
+  "source_version": "Synthetic source note, version 1",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "dependency_version": "Lean core only",
+  "items": [
+    {
+      "id": "def-capped",
+      "kind": "definition",
+      "name": "Example.capped",
+      "file": "Example/Capped.lean.txt",
+      "source_label": "Definition 1 — truncation",
+      "source_statement": "For natural numbers M and s, truncate s at height M.",
+      "explanation": "The definition includes M = 0. Its complete body is part of this review.",
+      "uses": []
+    },
+    {
+      "id": "def-bounded",
+      "kind": "definition",
+      "name": "Example.UniformlyBounded",
+      "file": "Example/UniformlyBounded.lean.txt",
+      "source_label": "Definition 2 — one bound for the whole function",
+      "source_statement": "A function on the natural numbers is uniformly bounded if one constant bounds all of its values.",
+      "explanation": "The existential constant comes before the input n.",
+      "uses": []
+    },
+    {
+      "id": "thm-cap-bound",
+      "kind": "theorem",
+      "name": "Example.capped_le",
+      "file": "Example/CappedLe.lean.txt",
+      "source_label": "Theorem 1 — pointwise bound",
+      "source_statement": "For every M and s, the truncated value is at most M.",
+      "explanation": "The statement is being reviewed. Its proof is still pending.",
+      "uses": ["def-capped"]
+    },
+    {
+      "id": "thm-uniform-bound",
+      "kind": "theorem",
+      "name": "Example.capped_uniformlyBounded",
+      "file": "Example/CappedBounded.lean.txt",
+      "source_label": "Theorem 2 — uniform bound",
+      "source_statement": "For each fixed M, the function obtained by truncating at M has one bound valid for every input.",
+      "explanation": "Check the definition of uniformly bounded as well as the theorem's visible quantifiers.",
+      "uses": ["def-capped", "def-bounded"]
+    }
+  ]
+}

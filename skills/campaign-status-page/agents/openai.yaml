@@ -1,0 +1,4 @@
+interface:
+  display_name: "Campaign status page"
+  short_description: "Monitor proof work and questions for the owner"
+  default_prompt: "Use $campaign-status-page to prepare a monitoring snapshot and dashboard from this campaign's records."

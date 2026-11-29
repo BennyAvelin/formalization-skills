@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper audit"
+  short_description: "Read-only audit of mathematical work"
+  default_prompt: "Use $paper-audit to audit this exact mathematical work as a read-only report, with independent reviewers, checked citations and an honest list of what was not checked."

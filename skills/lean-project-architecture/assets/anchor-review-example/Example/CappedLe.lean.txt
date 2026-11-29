@@ -1,0 +1,7 @@
+module
+
+public import Example.Capped
+
+public theorem Example.capped_le (M s : Nat) :
+    Example.capped M s ≤ M := by
+  sorry

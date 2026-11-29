@@ -1,0 +1,34 @@
+{
+  "questions": {
+    "description": "Decisions the orchestrator asks you to make, with your answers",
+    "source": {
+      "kind": "store",
+      "path": "data/campaign/questions"
+    },
+    "title": "Questions for you"
+  },
+  "status": {
+    "description": "Snapshot of the proof graph, planners, running workers and recent landings, refreshed by the orchestrator about every 30 minutes",
+    "schedule": "Re-exported by the orchestrator about every 30 minutes",
+    "source": {
+      "format": "json",
+      "kind": "file",
+      "name": "status.json"
+    },
+    "staleAfterHours": 2,
+    "title": "Campaign status export"
+  },
+  "statements": {
+    "title": "Node statements",
+    "description": "Each graph node's statement as cited LaTeX from the manuscript and proof notes, its hypotheses and conclusion in words, and its Lean target, exported from the proof graph",
+    "schedule": "Re-exported by the orchestrator when the proof graph changes",
+    "source": {
+      "kind": "file",
+      "format": "json",
+      "name": "statements.json"
+    }
+  },
+  "_dash_meta": {
+    "title": "Campaign status"
+  }
+}

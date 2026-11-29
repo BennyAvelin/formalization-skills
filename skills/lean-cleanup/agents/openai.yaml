@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lean cleanup"
+  short_description: "Clean up a Lean library after proving"
+  default_prompt: "Use $lean-cleanup to clean up this Lean library against a recorded baseline, keeping frozen files, public statements and axioms unchanged."

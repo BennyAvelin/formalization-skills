@@ -1,0 +1,4 @@
+module
+
+@[expose] public def Example.UniformlyBounded (f : Nat → Nat) : Prop :=
+  ∃ C : Nat, ∀ n : Nat, f n ≤ C

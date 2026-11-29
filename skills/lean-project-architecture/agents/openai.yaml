@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lean Project Architecture"
+  short_description: "Plan faithful Lean modules and staged refactors"
+  default_prompt: "Use $lean-project-architecture to plan faithful definitions, main theorem statements and reusable modules, presenting the exact declarations together in a review artifact before author approval and freezing. For a structural refactor, make a migration graph with targeted build checkpoints, deferred consumer checks and final validation."

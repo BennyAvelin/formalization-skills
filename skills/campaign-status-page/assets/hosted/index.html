@@ -1,0 +1,530 @@
+<meta name="dash-one-writer">
+<style>
+.pc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.pc-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.pc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.pc-lede { margin: var(--cds-gap-sm) 0 0; }
+.pc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.pc-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.pc-q-section { border-left: 3px solid var(--color-warn); }
+.pc-qlist { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pc-q { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.pc-q-text { font-weight: var(--cds-font-weight-medium); margin: 0; white-space: pre-wrap; }
+.pc-q-ctx { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; white-space: pre-wrap; }
+.pc-q-asked { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.pc-opts { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.pc-btn { font: inherit; font-size: var(--cds-font-size-body); padding: var(--cds-pad-xs) var(--cds-pad-md); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.pc-btn[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+.pc-btn:disabled { opacity: .5; cursor: default; }
+.pc-submit { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); align-self: flex-start; }
+.pc-ta { font: inherit; width: 100%; box-sizing: border-box; min-height: 3.5em; padding: var(--cds-pad-sm); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); resize: vertical; }
+.pc-empty { text-align: center; padding: var(--cds-pad-lg) var(--cds-pad-md); color: var(--color-fg-muted); }
+.pc-empty-mark { display: inline-flex; width: 2.2em; height: 2.2em; border-radius: 50%; align-items: center; justify-content: center; border: 1px solid var(--color-border-line); color: var(--color-ok); font-size: 1.2em; margin-bottom: var(--cds-gap-sm); }
+.pc-empty p { margin: 0; max-width: 34em; margin-inline: auto; }
+.pc-warn { color: var(--color-bad); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+.pc-answered { margin-top: var(--cds-gap-md); }
+.pc-answered summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pc-alist { list-style: none; padding: 0; margin: var(--cds-gap-sm) 0 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.pc-alist .pc-a-ans { color: var(--color-fg-muted); }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.pc-tile-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.pc-tile-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0 0; }
+.pc-tile-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.pc-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+.pc-sw { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .35em; vertical-align: -0.05em; }
+.pc-sw-u { background: var(--cds-chart-muted); }
+.pc-chart { position: relative; min-height: 290px; }
+.pc-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.pc-tip b { display: block; margin-bottom: 2px; }
+.pc-tip .pc-tip-k { color: var(--cds-text-secondary); }
+.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-xl); }
+.pc-scroll { overflow-x: auto; }
+.pc-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.pc-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs) var(--cds-pad-sm); }
+.pc-table td { border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-xs) var(--cds-pad-sm); vertical-align: top; }
+.pc-table .pc-num { text-align: right; }
+.pc-task { word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); }
+.pc-pill { display: inline-block; padding: 0 .5em; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+.pc-pill-ok { color: var(--color-ok); }
+.pc-pill-warn { color: var(--color-warn); }
+.pc-pill-bad { color: var(--color-bad); border-color: var(--color-bad); }
+.pc-pill-muted { color: var(--color-fg-muted); }
+.pc-list { list-style: none; padding: 0; margin: 0; font-size: var(--cds-font-size-caption); }
+.pc-list li { display: grid; grid-template-columns: 5.5em 1fr; gap: var(--cds-gap-sm); padding: var(--cds-pad-xs) 0; border-bottom: 1px solid var(--color-border-line); }
+.pc-list .pc-when { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pc-list .pc-what { word-break: break-word; }
+.pc-longlist { max-height: 26em; overflow-y: auto; }
+.pc-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.pc-glegend b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; margin-left: .3em; }
+.pc-gsw { display: inline-block; box-sizing: border-box; width: .8em; height: .8em; border-radius: 50%; border: 2px solid var(--color-fg-muted); margin-right: .35em; vertical-align: -0.05em; }
+.pc-gsw[data-cat="running"] { background: transparent; box-shadow: 0 0 0 1px var(--color-bg), 0 0 0 2px var(--color-fg); border-width: 1px; }
+.pc-gsw[data-cat="ready"] { background: transparent; border-width: 1px; box-shadow: 0 0 0 1px var(--color-bg), 0 0 0 2.5px var(--color-ok); }
+.pc-gsw[data-cat="soft"] { width: 1.4em; height: 0; border: 0; border-radius: 0; border-top: 1.5px dashed var(--cds-chart-axis); vertical-align: .25em; }
+.pc-gctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin: 0 0 var(--cds-gap-sm); }
+.pc-gsearch { font: inherit; font-size: var(--cds-font-size-body); flex: 1 1 12em; min-width: 0; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
+.pc-gctl .pc-btn { min-width: 2.2em; }
+.pc-graph { min-height: 420px; }
+.pc-gwrap { position: relative; width: 100%; height: 420px; overflow: hidden; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); }
+.pc-gwrap canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.pc-gwrap canvas.pc-gover { pointer-events: none; }
+.pc-gtip { white-space: normal; max-width: min(320px, 85%); }
+.pc-gtip-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+.pc-gtip-title { margin: 2px 0; }
+.pc-gprobe { display: none; }
+.pc-ginfo { margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); min-height: 3em; }
+.pc-ginfo p { margin: var(--cds-gap-xs) 0 0; }
+.pc-ginfo-hint { color: var(--color-fg-muted); }
+.pc-ginfo-head { display: flex; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; }
+.pc-ginfo-title { font-size: var(--cds-font-size-body); }
+.pc-ginfo-meta { color: var(--color-fg-muted); }
+.pc-ginfo-meta b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+.pc-ginfo:has(.pc-stmt-box) { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.pc-ginfo-h { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+.pc-ginfo-src { color: var(--color-fg-muted); overflow-wrap: anywhere; }
+.pc-stmt { font-size: var(--cds-font-size-body); line-height: 1.55; white-space: pre-line; overflow-wrap: break-word; overflow-x: auto; max-height: 28em; overflow-y: auto; }
+.pc-stmt .pc-math-d { white-space: normal; overflow-x: auto; overflow-y: hidden; margin: var(--cds-gap-xs) 0; padding: 2px 0; }
+.pc-stmt .pc-math-i { white-space: normal; }
+.pc-stmt math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", "NotoSansMath-Regular", math; font-style: normal; font-weight: normal; letter-spacing: normal; text-indent: 0; text-transform: none; direction: ltr; }
+.pc-stmt math.tml-display { display: block; }
+.pc-stmt code, .pc-lean { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); }
+.pc-stmt-dl { margin: var(--cds-gap-sm) 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--cds-gap-sm); }
+.pc-stmt-dl dt { color: var(--color-fg-muted); }
+.pc-stmt-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .pc-stmt-dl { grid-template-columns: minmax(0, 1fr); } .pc-stmt-dl dd { margin-bottom: var(--cds-gap-xs); } }
+.pc-lean { margin: 0; padding: var(--cds-pad-sm); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow-x: auto; white-space: pre; max-height: 24em; overflow-y: auto; }
+.pc-stmt-src { margin-top: var(--cds-gap-sm); }
+.pc-stmt-src summary { cursor: pointer; color: var(--color-fg-muted); }
+.pc-gclear { font-size: var(--cds-font-size-caption); padding: 0 var(--cds-pad-sm); }
+</style>
+
+<div class="pc">
+  <header class="pc-head" id="top">
+    <h1>Campaign status</h1>
+    <p class="pc-sub">Exported <span data-draw="sum" data-source="summary" data-field="generated_at" data-row="0" class="dash-skeleton">—</span> by the orchestrator, about every 30 minutes.</p>
+    <p class="pc-lede"><span data-draw="sum" data-source="summary" data-field="landed" data-row="0" class="dash-skeleton">—</span> of <span data-draw="sum" data-source="summary" data-field="nodes" data-row="0" class="dash-skeleton">—</span> proof-graph nodes have landed in Lean, and <span data-draw="sum" data-source="summary" data-field="running" data-row="0" class="dash-skeleton">—</span> workers are running now.</p>
+  </header>
+
+  <section class="pc-card pc-q-section" id="questions">
+    <h2>Questions for you</h2>
+    <p class="pc-note">Pick an option, add a note if you like, and press Submit. Claude reads your answer on its next pass.</p>
+    <div class="pc-qlist" data-draw="q-open" data-source="questions"></div>
+    <div class="pc-empty" id="q-empty" hidden>
+      <div class="pc-empty-mark" aria-hidden="true">&#10003;</div>
+      <p>No open questions. Claude posts a question here and sends you a notification when a decision is needed.</p>
+    </div>
+    <p class="pc-fail" id="q-failed" hidden>The questions couldn't be loaded. Reload the page to try again.</p>
+    <p class="pc-warn" id="q-unsaved" hidden>That answer wasn't saved. Only editors of this dashboard can answer; try again or tell Claude in chat.</p>
+    <details class="pc-answered" id="q-answered-box" hidden>
+      <summary>Answered questions</summary>
+      <ul class="pc-alist" data-draw="q-answered" data-source="questions"></ul>
+    </details>
+  </section>
+
+  <section id="progress">
+    <h2>Progress</h2>
+    <div class="pc-tiles">
+      <div class="pc-card" id="tile-landed">
+        <p class="pc-tile-label">Landed proofs</p>
+        <p class="pc-tile-num dash-skeleton" data-draw="sum" data-source="summary" data-field="landed" data-row="0">—</p>
+        <p class="pc-tile-foot">Nodes proved in Lean and merged</p>
+      </div>
+      <div class="pc-card" id="tile-targeted">
+        <p class="pc-tile-label">Nodes with Lean targets</p>
+        <p class="pc-tile-num" data-draw="sum" data-source="summary" data-field="targeted" data-row="0">—</p>
+        <p class="pc-tile-foot">A planner has written the exact Lean statement</p>
+      </div>
+      <div class="pc-card" id="tile-open">
+        <p class="pc-tile-label">Open nodes</p>
+        <p class="pc-tile-num" data-draw="sum" data-source="summary" data-field="open" data-row="0">—</p>
+        <p class="pc-tile-foot">Not yet proved</p>
+      </div>
+      <div class="pc-card" id="tile-running">
+        <p class="pc-tile-label">Running workers</p>
+        <p class="pc-tile-num" data-draw="sum" data-source="summary" data-field="running" data-row="0">—</p>
+        <p class="pc-tile-foot">Provers, planners and reviewers at work</p>
+      </div>
+      <div class="pc-card" id="tile-lean-lines">
+        <p class="pc-tile-label">Lean lines</p>
+        <p class="pc-tile-num" data-draw="sum" data-source="summary" data-field="lean_lines" data-row="0">—</p>
+        <p class="pc-tile-foot">Lines in the tracked Lean sources</p>
+      </div>
+      <div class="pc-card" id="tile-lean-modules">
+        <p class="pc-tile-label">Lean modules</p>
+        <p class="pc-tile-num" data-draw="sum" data-source="summary" data-field="lean_modules" data-row="0">—</p>
+        <p class="pc-tile-foot">Tracked Lean source files</p>
+      </div>
+    </div>
+    <div class="pc-card" id="area-chart">
+      <h2>Nodes by area</h2>
+      <ul class="pc-legend">
+        <li><span class="pc-sw pc-sw-0"></span>Landed</li>
+        <li><span class="pc-sw pc-sw-1"></span>Direct (cited from Mathlib or standard)</li>
+        <li><span class="pc-sw pc-sw-2"></span>Open, with a Lean target</li>
+        <li><span class="pc-sw pc-sw-u"></span>No Lean target yet</li>
+      </ul>
+      <div class="pc-chart" data-draw="area-bars" data-source="area_bars"></div>
+    </div>
+  </section>
+
+  <section class="pc-card" id="proof-graph">
+    <h2>Proof graph</h2>
+    <p class="pc-note">Each mark is one node of the proof graph, in a band for its area. Foundations sit on the left, and each node stands one step right of the deepest node it uses, so the anchor theorems sit far right. Filled marks are done; rings are not done yet. Dashed lines are alternative routes or ordering-only edges; an outer ring marks a node the sweep would dispatch now (all it needs has landed, no task started, owner file free). Click or tap a node to light up what it rests on and what uses it, and to open its statement (rendered from the source LaTeX) and its Lean target below the graph; Close or Escape hides them. Drag to pan; zoom with the buttons, a pinch, or the wheel once you have clicked the graph.</p>
+    <ul class="pc-legend pc-glegend" id="graph-legend">
+      <li><span class="pc-gsw" data-cat="landed"></span>Landed<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=landed" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="direct"></span>Direct (Mathlib or standard)<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=direct" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="open_targeted"></span>Open, with a Lean target<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=open_targeted" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="open_untargeted"></span>Open, no Lean target yet<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=open_untargeted" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="anchor"></span>Anchor theorem<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=anchor" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="assumed"></span>Assumed<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=assumed" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="running"></span>Worker running on it<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=running" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="ready"></span>Ready to dispatch<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=ready" class="dash-skeleton">—</b></li>
+      <li><span class="pc-gsw" data-cat="soft"></span>Route or ordering-only edge<b data-draw="gcount" data-source="graph_counts" data-field="count" data-where="category=soft" class="dash-skeleton">—</b></li>
+    </ul>
+    <div class="pc-gctl" id="graph-controls">
+      <input type="search" class="pc-gsearch" id="graph-search" list="graph-ids" placeholder="Find a node by id" aria-label="Find a node by id" autocomplete="off">
+      <datalist id="graph-ids" data-draw="graph-ids" data-source="graph_nodes"></datalist>
+      <select class="dash-select" id="graph-area" data-draw="graph-area" aria-label="Area" data-source="graph_nodes"></select>
+      <button type="button" class="pc-btn" id="graph-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="pc-btn" id="graph-zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" class="pc-btn" id="graph-fit">Fit</button>
+    </div>
+    <p class="pc-fail" id="graph-notfound" hidden>No node id matches that search.</p>
+    <div class="pc-graph dash-skeleton" id="graph-view" data-draw="graph" data-source="graph_nodes graph_counts statements"></div>
+  </section>
+
+  <section id="planners">
+    <h2>Planners</h2>
+    <p class="pc-note">One planner per area writes Lean targets for its nodes. Done means it has nothing left to plan for now.</p>
+    <div class="pc-scroll">
+      <table class="pc-table" data-source="areas" data-row-key="area">
+        <thead><tr><th data-field="area">Area</th><th data-field="plan_status">Plan</th><th data-field="plan_round" class="pc-num">Round</th><th data-field="plan_running">Now</th></tr></thead>
+        <tbody data-draw="planners"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="workers">
+    <h2>Running workers</h2>
+    <p class="pc-note">Longest-running first. Over two hours is past the time budget.</p>
+    <div class="pc-scroll">
+      <table class="pc-table" data-source="tasks" data-row-key="task">
+        <thead><tr><th data-field="task">Task</th><th data-field="role">Role</th><th data-field="minutes" class="pc-num">Minutes</th><th>Budget</th></tr></thead>
+        <tbody data-draw="workers"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="pc-two">
+    <section id="landings">
+      <h2>Recent landings</h2>
+      <ul class="pc-list pc-longlist" data-draw="landings" data-source="landings"></ul>
+    </section>
+    <section id="events">
+      <h2>Recent events</h2>
+      <ul class="pc-list pc-longlist" data-draw="events" data-source="events"></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+dash.loader('status', {
+  description: 'Takes the rows of the export as they are, and keeps the script and input notes beside them.',
+  fn: ({answer}) => {
+    const rows = Array.isArray(answer && answer.rows) ? answer.rows : [];
+    const columns = [];
+    for (const r of rows) for (const k of Object.keys(r)) if (!columns.includes(k)) columns.push(k);
+    return {data: rows, columns, meta: Array.isArray(answer && answer.meta) ? answer.meta : []};
+  },
+});
+
+dash.calc('summary', {inputs: ['status'], title: 'Campaign totals', description: 'The summary record of the export.',
+  fn: (status) => status.filter((r) => r.kind === 'summary')});
+dash.calc('areas', {inputs: ['status'], title: 'Areas and planners', description: 'One record per area: node counts and the planner state.',
+  fn: (status) => status.filter((r) => r.kind === 'area')});
+dash.calc('tasks', {inputs: ['status'], title: 'Running workers', description: 'Workers running at export time, longest first.',
+  fn: (status) => status.filter((r) => r.kind === 'task').sort((a, b) => b.minutes - a.minutes)});
+dash.calc('events', {inputs: ['status'], title: 'Recent events', description: 'The last 40 lines of the orchestrator event log, newest first.',
+  fn: (status) => status.filter((r) => r.kind === 'event').reverse()});
+dash.calc('landings', {inputs: ['status'], title: 'Recent landings', description: 'The last 25 prove, plans and decompose commits on the selected branch, newest first.',
+  fn: (status) => status.filter((r) => r.kind === 'landing')});
+dash.calc('area_bars', {inputs: ['status'], title: 'Nodes by area, split by state',
+  description: 'Per area: landed, direct, open with a Lean target, and the rest (open without a target, plus anchors and assumptions).',
+  fn: (status) => status.filter((r) => r.kind === 'area').map((a) => {
+    const ns = status.filter((n) => n.kind === 'node' && n.area === a.area);
+    const targeted_open = ns.filter((n) => (n.category ? n.category === 'open_targeted' : n.status === 'OPEN' && n.targeted === 'yes')).length;
+    return {area: a.area, nodes: a.nodes, landed: a.landed, direct: a.direct, targeted_open,
+      untargeted: a.nodes - a.landed - a.direct - targeted_open};
+  })});
+
+(function () {
+  const BUDGET_MIN = 120;
+  const SERIES = [
+    {key: 'landed', label: 'Landed', color: dash.colors[0]},
+    {key: 'direct', label: 'Direct', color: dash.colors[1]},
+    {key: 'targeted_open', label: 'Open, with target', color: dash.colors[2]},
+    {key: 'untargeted', label: 'Other or no target yet', color: 'var(--cds-chart-muted)'},
+  ];
+  const QPATH = 'data/campaign/questions';
+  const SAFE_ID = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+  const fmtStamp = (s) => { const d = new Date(s); return isNaN(d) ? String(s) : d3.timeFormat('%-d %b %Y, %H:%M')(d); };
+  const fmtShort = (s) => { const d = new Date(s); return isNaN(d) ? String(s || '') : d3.timeFormat('%-d %b %H:%M')(d); };
+
+  // Legend swatches follow the series colors.
+  document.querySelectorAll('.pc-sw-0').forEach((e) => { e.style.background = dash.colors[0]; });
+  document.querySelectorAll('.pc-sw-1').forEach((e) => { e.style.background = dash.colors[1]; });
+  document.querySelectorAll('.pc-sw-2').forEach((e) => { e.style.background = dash.colors[2]; });
+
+  // Show / hide the question states (outside drawings: only hidden is set).
+  dash.onData(() => {
+    const q = dash.data('questions');
+    const ok = q.status === 'ok';
+    const rows = ok ? q.data : [];
+    const open = rows.filter((r) => r.status === 'open');
+    const answered = rows.filter((r) => r.status === 'answered');
+    document.querySelectorAll('#q-empty').forEach((e) => { e.hidden = !(ok && open.length === 0); });
+    document.querySelectorAll('#q-failed').forEach((e) => { e.hidden = q.status !== 'error'; });
+    document.querySelectorAll('#q-answered-box').forEach((e) => { e.hidden = !(ok && answered.length > 0); });
+  });
+
+  // Summary figures.
+  dash.draw('sum', (el) => {
+    const s = dash.data('summary');
+    if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok' || !s.data.length) { el.textContent = '—'; return; }
+    const f = el.dataset.field;
+    const v = s.data[0][f];
+    if (v == null) { el.textContent = '—'; return; }
+    el.textContent = f === 'generated_at' ? fmtStamp(v) : d3.format(',')(v);
+  });
+
+  // Open questions as cards; existing cards are kept so typed text survives redraws.
+  async function submit(id, answer, card) {
+    let saved = true;
+    try {
+      if (!SAFE_ID.test(id)) throw new Error('bad id');
+      const db = await claude.use('db');
+      if (!db) throw new Error('no db');
+      await db.doc(QPATH + '/' + id).update({answer, answered_at: new Date().toISOString(), status: 'answered'});
+    } catch (e) { saved = false; }
+    document.querySelectorAll('#q-unsaved').forEach((p) => { p.hidden = saved; });
+    return saved;
+  }
+
+  function makeCard(r) {
+    const card = document.createElement('article');
+    card.className = 'pc-q';
+    card.dataset.qid = String(r.id);
+    const asked = document.createElement('p'); asked.className = 'pc-q-asked';
+    asked.textContent = r.asked_at ? 'Asked ' + fmtShort(r.asked_at) : '';
+    const q = document.createElement('p'); q.className = 'pc-q-text';
+    q.dataset.source = 'questions'; q.dataset.field = 'question'; q.dataset.where = 'id=' + encodeURIComponent(r.id);
+    q.textContent = r.question || '';
+    const ctx = document.createElement('p'); ctx.className = 'pc-q-ctx'; ctx.textContent = r.context || '';
+    ctx.hidden = !r.context;
+    const opts = document.createElement('div'); opts.className = 'pc-opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', 'Options');
+    const choices = String(r.options || '').split(' | ').map((s) => s.trim()).filter(Boolean);
+    let picked = null;
+    const ta = document.createElement('textarea'); ta.className = 'pc-ta';
+    ta.placeholder = choices.length ? 'Optional note, or your own answer' : 'Your answer';
+    ta.setAttribute('aria-label', 'Answer');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pc-btn pc-submit'; btn.textContent = 'Submit'; btn.disabled = true;
+    const sync = () => { btn.disabled = !(picked || ta.value.trim()); };
+    choices.forEach((c) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-btn'; b.textContent = c; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        picked = picked === c ? null : c;
+        opts.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === picked)));
+        sync();
+      });
+      opts.appendChild(b);
+    });
+    opts.hidden = choices.length === 0;
+    ta.addEventListener('input', sync);
+    btn.addEventListener('click', async () => {
+      const note = ta.value.trim();
+      const answer = picked ? (note ? picked + ' — ' + note : picked) : note;
+      if (!answer) return;
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const ok = await submit(card.dataset.qid, answer, card);
+      if (!ok) { btn.textContent = 'Submit'; sync(); }
+    });
+    card.append(asked, q, ctx, opts, ta, btn);
+    return card;
+  }
+
+  dash.draw('q-open', (el) => {
+    const q = dash.data('questions');
+    if (q.status !== 'ok') { if (q.status !== 'loading') el.replaceChildren(); return; }
+    const open = q.data.filter((r) => r.status === 'open')
+      .sort((a, b) => String(a.asked_at || '').localeCompare(String(b.asked_at || '')));
+    const want = new Set(open.map((r) => String(r.id)));
+    el.querySelectorAll('.pc-q').forEach((c) => { if (!want.has(c.dataset.qid)) c.remove(); });
+    if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.remove();
+    open.forEach((r) => {
+      let card = Array.from(el.children).find((c) => c.dataset && c.dataset.qid === String(r.id));
+      if (!card) card = makeCard(r);
+      el.appendChild(card);
+    });
+  });
+
+  dash.draw('q-answered', (el) => {
+    const q = dash.data('questions');
+    if (q.status !== 'ok') { el.replaceChildren(); return; }
+    const done = q.data.filter((r) => r.status === 'answered')
+      .sort((a, b) => String(b.answered_at || '').localeCompare(String(a.answered_at || '')));
+    el.replaceChildren(...done.map((r) => {
+      const li = document.createElement('li');
+      const qq = document.createElement('div'); qq.textContent = r.question || '';
+      qq.dataset.source = 'questions'; qq.dataset.field = 'question'; qq.dataset.where = 'id=' + encodeURIComponent(r.id);
+      const a = document.createElement('div'); a.className = 'pc-a-ans';
+      const lab = document.createElement('span'); lab.textContent = 'Your answer' + (r.answered_at ? ' (' + fmtShort(r.answered_at) + ')' : '') + ': ';
+      const ans = document.createElement('span'); ans.textContent = r.answer || '';
+      ans.dataset.source = 'questions'; ans.dataset.field = 'answer'; ans.dataset.where = 'id=' + encodeURIComponent(r.id);
+      a.append(lab, ans);
+      li.append(qq, a);
+      return li;
+    }));
+  });
+
+  // Stacked bars per area, with a tooltip kept inside the chart box.
+  dash.draw('area-bars', {
+    mount: (el) => {
+      const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Stacked bars: nodes per area split into landed, direct, open with a Lean target, and no target yet');
+      const tip = d3.select(el).append('div').attr('class', 'pc-tip').style('opacity', 0);
+      const msg = d3.select(el).append('p').attr('class', 'pc-fail');
+      return {svg, tip, msg};
+    },
+    update: (el, {svg, tip, msg}) => {
+      const d = dash.data('area_bars');
+      msg.text(d.status === 'error' ? "The status export couldn't be loaded." : '');
+      if (d.status !== 'ok') { if (d.status === 'error') svg.selectAll('*').remove(); return; }
+      const rows = d.data;
+      const W = Math.max(260, el.clientWidth);
+      const rowH = 26, gap = 6, top = 4;
+      const H = top + rows.length * (rowH + gap);
+      svg.attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+      svg.selectAll('*').remove();
+      const probe = svg.append('g');
+      let labW = 0, endW = 0;
+      rows.forEach((r) => {
+        const t = probe.append('text').text(r.area); labW = Math.max(labW, t.node().getComputedTextLength());
+        const e = probe.append('text').text(d3.format(',')(r.nodes)); endW = Math.max(endW, e.node().getComputedTextLength());
+      });
+      probe.remove();
+      const left = Math.ceil(labW) + 10, right = Math.ceil(endW) + 8;
+      const max = d3.max(rows, (r) => r.nodes) || 1;
+      const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(40, W - left - right)]);
+      const g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row')
+        .attr('transform', (r, i) => `translate(0,${top + i * (rowH + gap)})`);
+      g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.area);
+      g.each(function (r) {
+        let acc = 0;
+        const gg = d3.select(this);
+        SERIES.forEach((s) => {
+          const v = r[s.key] || 0;
+          if (v > 0) gg.append('rect').attr('x', left + x(acc)).attr('y', 0).attr('height', rowH).attr('width', Math.max(0, x(v) - 1)).style('fill', s.color);
+          acc += v;
+        });
+        gg.append('text').attr('x', left + x(r.nodes) + 6).attr('y', rowH / 2).attr('dy', '0.35em').text(d3.format(',')(r.nodes));
+        gg.append('rect').attr('x', 0).attr('y', -gap / 2).attr('width', W).attr('height', rowH + gap).style('fill', 'transparent')
+          .on('pointermove', (ev) => {
+            tip.selectAll('*').remove();
+            tip.append('b').text(`${r.area}: ${d3.format(',')(r.nodes)} nodes`);
+            SERIES.forEach((s) => {
+              const line = tip.append('div');
+              line.append('span').attr('class', 'pc-sw').style('background', s.color);
+              line.append('span').attr('class', 'pc-tip-k').text(s.label + ': ');
+              line.append('span').text(d3.format(',')(r[s.key] || 0));
+            });
+            const [mx, my] = d3.pointer(ev, el);
+            const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+            const tx = Math.min(Math.max(0, mx + 12), el.clientWidth - tw);
+            const ty = my + 12 + th > el.clientHeight ? Math.max(0, my - th - 8) : my + 12;
+            tip.style('left', tx + 'px').style('top', ty + 'px').style('opacity', 1);
+          })
+          .on('pointerleave', () => tip.style('opacity', 0));
+      });
+    },
+  });
+
+  function failRow(tb, cols, text) {
+    const tr = document.createElement('tr'); const td = document.createElement('td');
+    td.colSpan = cols; td.className = 'pc-fail'; td.textContent = text; tr.appendChild(td); tb.replaceChildren(tr);
+  }
+
+  dash.draw('planners', (tb) => {
+    const d = dash.data('areas');
+    if (d.status === 'error') return failRow(tb, 4, "The status export couldn't be loaded.");
+    if (d.status !== 'ok') return;
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.textContent = r.area;
+      const p = document.createElement('td'); const pp = document.createElement('span');
+      pp.className = 'pc-pill ' + (r.plan_status === 'DONE' ? 'pc-pill-ok' : r.plan_status ? 'pc-pill-warn' : 'pc-pill-muted');
+      pp.textContent = r.plan_status === 'DONE' ? 'Done' : r.plan_status === 'PARTIAL' ? 'Partial' : (r.plan_status || 'No planner');
+      p.appendChild(pp);
+      const n = document.createElement('td'); n.className = 'pc-num'; n.textContent = r.plan_round;
+      const s = document.createElement('td'); const ss = document.createElement('span');
+      ss.className = 'pc-pill ' + (r.plan_running === 'yes' ? 'pc-pill-ok' : 'pc-pill-muted');
+      ss.textContent = r.plan_running === 'yes' ? 'Running' : 'Idle';
+      s.appendChild(ss);
+      tr.append(a, p, n, s);
+      return tr;
+    }));
+  });
+
+  const ROLE = {prove: 'Prover', review: 'Proof review', plan: 'Planner', planreview: 'Plan review', decompose: 'Decomposer'};
+  dash.draw('workers', (tb) => {
+    const d = dash.data('tasks');
+    if (d.status === 'error') return failRow(tb, 4, "The status export couldn't be loaded.");
+    if (d.status !== 'ok') return;
+    if (!d.data.length) return failRow(tb, 4, 'No workers were running at export time.');
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      const t = document.createElement('td'); t.className = 'pc-task'; t.textContent = r.task;
+      const ro = document.createElement('td'); ro.textContent = ROLE[r.role] || r.role;
+      const m = document.createElement('td'); m.className = 'pc-num'; m.textContent = r.minutes;
+      const b = document.createElement('td'); const bb = document.createElement('span');
+      const over = r.minutes >= BUDGET_MIN;
+      bb.className = 'pc-pill ' + (over ? 'pc-pill-bad' : 'pc-pill-muted');
+      bb.textContent = over ? 'Over budget' : 'OK';
+      b.appendChild(bb);
+      tr.append(t, ro, m, b);
+      return tr;
+    }));
+  });
+
+  function listDraw(id, render) {
+    dash.draw(id, (ul) => {
+      const d = dash.data(id);
+      if (d.status === 'error') {
+        const li = document.createElement('li'); li.className = 'pc-fail'; li.textContent = "The status export couldn't be loaded.";
+        return ul.replaceChildren(li);
+      }
+      if (d.status !== 'ok') return;
+      ul.replaceChildren(...d.data.map(render));
+    });
+  }
+  listDraw('landings', (r) => {
+    const li = document.createElement('li');
+    const w = document.createElement('span'); w.className = 'pc-when'; w.textContent = fmtShort(r.time);
+    const s = document.createElement('span'); s.className = 'pc-what'; s.textContent = r.subject;
+    s.dataset.source = 'landings'; s.dataset.field = 'subject'; s.dataset.where = 'commit=' + encodeURIComponent(r.commit);
+    li.append(w, s);
+    return li;
+  });
+  listDraw('events', (r, i) => {
+    const li = document.createElement('li');
+    const w = document.createElement('span'); w.className = 'pc-when'; w.textContent = r.time;
+    const s = document.createElement('span'); s.className = 'pc-what'; s.textContent = r.text;
+    s.dataset.source = 'events'; s.dataset.field = 'text'; s.dataset.row = String(i);
+    li.append(w, s);
+    return li;
+  });
+})();
+</script>
+<script src="temml.js"></script>
+<script src="statement.js"></script>
+<script src="graph.js"></script>

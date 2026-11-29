@@ -1,0 +1,8 @@
+module
+
+public import Example.Capped
+public import Example.UniformlyBounded
+
+public theorem Example.capped_uniformlyBounded (M : Nat) :
+    Example.UniformlyBounded (fun s => Example.capped M s) := by
+  sorry
